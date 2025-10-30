@@ -24,9 +24,15 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "factory-boy>=3.3.3",
+    "httpx>=0.28.1",
     "mypy>=1.18.2",
     "pre-commit>=4.3.0",
+    "pytest>=8.4.2",
+    "pytest-asyncio>=1.2.0",
     "ruff>=0.14.1",
+    "testcontainers[postgres]>=4.13.2",
+    "types-factory-boy>=0.4.1",
 ]
 
 [tool.ruff]
@@ -88,6 +94,10 @@ pydocstyle.convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
 "**/migrations/env.py" = ["D"]
+"tests/**/test_*.py" = [
+  "D",    # we we don't need docstrings in tests
+  "S101"  # we need to use 'assert' in tests
+]
 
 [tool.mypy]
 python_version = "3.13"
@@ -110,4 +120,11 @@ enable_error_code = [
   "mutable-override",
   "unimported-reveal",
   "deprecated",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+console_output_style = "progress-even-when-capture-no"
+filterwarnings = [
+    "ignore::DeprecationWarning",
 ]
