@@ -2,16 +2,31 @@ from collections.abc import AsyncGenerator
 from typing import Annotated
 
 from fastapi import Depends
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from device_monitor.database.session import (
-    sessionmaker,
-)
+from device_monitor.database.session import create_sessionmaker, make_engine
 from device_monitor.services import BatteryService, DeviceService
 
 
-async def get_db_session() -> AsyncGenerator[AsyncSession]:
+def get_sessionmaker() -> async_sessionmaker[AsyncSession]:
+    """Create a new async_sessionmaker.
+
+    Returns:
+        Async sessionmaker class.
+    """
+    return create_sessionmaker(make_engine())
+
+
+async def get_db_session(
+    sessionmaker: Annotated[
+        async_sessionmaker[AsyncSession],
+        Depends(get_sessionmaker),
+    ],
+) -> AsyncGenerator[AsyncSession]:
     """Create and provide a database session for asynchronous operations.
+
+    Args:
+        sessionmaker: Async sessionmaker class.
 
     Yields:
         AsyncSession: An asynchronous database session.
