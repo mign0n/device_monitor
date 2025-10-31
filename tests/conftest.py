@@ -138,3 +138,22 @@ def fill_battery_batch() -> Callable[[int], list[Battery]]:
         return BatteryFactory.build_batch(battery_quantity)
 
     return wrap
+
+
+@pytest.fixture
+def fill_battery() -> Callable[..., Battery]:
+    """Creates a factory function that builds a Battery instance.
+
+    Returns:
+        A function that builds a Battery instance.
+    """
+
+    def wrap() -> Battery:
+        """Build a Battery model instance.
+
+        Returns:
+            A Battery instance (not persisted).
+        """
+        return BatteryFactory.build()
+
+    return wrap
