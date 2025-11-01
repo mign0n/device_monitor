@@ -1,7 +1,7 @@
 import uuid
 
 from pydantic import NonNegativeFloat
-from sqlalchemy import UUID, ForeignKey
+from sqlalchemy import UUID, CheckConstraint, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from device_monitor.database.base import Base
@@ -21,6 +21,11 @@ class Battery(Base):
     """
 
     __tablename__ = "batteries"
+    __table_args__ = (
+        CheckConstraint("voltage >= 0", "voltage_gte_0"),
+        CheckConstraint("residual_capacity >= 0", "residual_capacity_gte_0"),
+        CheckConstraint("lifespan >= 0", "lifespan_gte_0"),
+    )
 
     name: Mapped[str] = mapped_column()
     voltage: Mapped[NonNegativeFloat] = mapped_column()
