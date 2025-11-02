@@ -24,15 +24,14 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "factory-boy>=3.3.3",
     "httpx>=0.28.1",
     "mypy>=1.18.2",
+    "polyfactory>=2.22.3",
     "pre-commit>=4.3.0",
     "pytest>=8.4.2",
     "pytest-asyncio>=1.2.0",
     "ruff>=0.14.1",
     "testcontainers[postgres]>=4.13.2",
-    "types-factory-boy>=0.4.1",
 ]
 
 [tool.ruff]
@@ -123,6 +122,7 @@ enable_error_code = [
 ]
 
 [tool.pytest.ini_options]
+addopts = ["-vv", "--tb=short"]
 asyncio_mode = "auto"
 console_output_style = "progress-even-when-capture-no"
 filterwarnings = [

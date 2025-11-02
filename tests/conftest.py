@@ -135,7 +135,7 @@ def fill_battery_batch() -> Callable[[int], list[Battery]]:
         Returns:
             A list of built Battery instances (not persisted).
         """
-        return BatteryFactory.build_batch(battery_quantity)
+        return BatteryFactory.batch(battery_quantity)
 
     return wrap
 
