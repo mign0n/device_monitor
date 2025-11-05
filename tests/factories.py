@@ -4,7 +4,8 @@ from faker import Faker
 from polyfactory import Use
 from polyfactory.factories.sqlalchemy_factory import SQLAlchemyFactory
 
-from device_monitor.database.models import Battery
+from device_monitor.database.models import Battery, Device
+from device_monitor.validators import MAX_BATTERIES_PER_DEVICE
 
 T = TypeVar("T")
 
@@ -67,3 +68,31 @@ class BatteryFactory(BaseFactory[Battery]):
     voltage = Use(BaseFactory.non_negative_float)
     residual_capacity = Use(BaseFactory.non_negative_float)
     lifespan = Use(BaseFactory.non_negative_float)
+
+
+class DeviceFactory(BaseFactory[Device]):
+    """Factory for creating devices.
+
+    Attributes:
+        name:
+        firmware_version:
+    """
+
+    name = Use(BaseFactory.fake().company)
+    firmware_version = Use(
+        BaseFactory.fake().pystr_format,
+        string_format="#.##.###",
+    )
+
+
+class DeviceWithRelatedBatteriesFactory(DeviceFactory):
+    """Factory for creating devices with related batteries.
+
+    Attributes:
+        batteries:
+    """
+
+    __set_foreign_keys__ = True
+    __set_relationships__ = True
+
+    batteries = Use(BatteryFactory.batch, size=MAX_BATTERIES_PER_DEVICE)

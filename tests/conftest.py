@@ -11,13 +11,15 @@ from testcontainers.postgres import PostgresContainer
 
 from device_monitor.app import app_factory
 from device_monitor.database.base import Base
-from device_monitor.database.models import Battery
+from device_monitor.database.models import Battery, Device
 from device_monitor.database.session import create_sessionmaker, make_engine
 from device_monitor.dependencies import get_sessionmaker
-from tests.factories import BatteryFactory
-
-DEFAULT_BATCH_SIZE = 5
-TEST_BASE_URL = "http://testserver"
+from tests.constants import DEFAULT_BATCH_SIZE, TEST_BASE_URL
+from tests.factories import (
+    BatteryFactory,
+    DeviceFactory,
+    DeviceWithRelatedBatteriesFactory,
+)
 
 
 @pytest.fixture(scope="session")
@@ -155,5 +157,45 @@ def fill_battery() -> Callable[..., Battery]:
             A Battery instance (not persisted).
         """
         return BatteryFactory.build()
+
+    return wrap
+
+
+@pytest.fixture
+def fill_device() -> Callable[..., Device]:
+    """Creates a factory function that builds a Device instance.
+
+    Returns:
+        A function that builds a Device instance.
+    """
+
+    def wrap() -> Device:
+        """Build a Device model instance.
+
+        Returns:
+            A Device instance (not persisted).
+        """
+        return DeviceFactory.build()
+
+    return wrap
+
+
+@pytest.fixture
+def fill_device_with_related_batteries() -> Callable[..., Device]:
+    """Creates a factory function that builds a Device instance.
+
+    The device instance will be associated with multiple battery instances.
+
+    Returns:
+        A function that builds a Device instance.
+    """
+
+    def wrap() -> Device:
+        """Build a Device model instance.
+
+        Returns:
+            A Device instance (not persisted).
+        """
+        return DeviceWithRelatedBatteriesFactory.build()
 
     return wrap
