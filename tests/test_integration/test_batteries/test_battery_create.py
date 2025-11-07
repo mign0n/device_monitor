@@ -1,6 +1,8 @@
 from fastapi import status
 from httpx import AsyncClient
 
+from tests.constants import SINGLE_BATTERY_PATH
+
 
 async def test_successful_add_battery(api_client: AsyncClient) -> None:
     request_data = {
@@ -9,7 +11,7 @@ async def test_successful_add_battery(api_client: AsyncClient) -> None:
         "residual_capacity": 65,
         "lifespan": 150,
     }
-    response = await api_client.post("/battery", json=request_data)
+    response = await api_client.post(SINGLE_BATTERY_PATH, json=request_data)
     assert response.status_code == status.HTTP_200_OK
     response_data = response.json()
     assert "id" in response_data
@@ -23,7 +25,7 @@ async def test_failed_add_battery_with_invalid_fields(
     api_client: AsyncClient,
 ) -> None:
     response = await api_client.post(
-        "/battery",
+        SINGLE_BATTERY_PATH,
         json={
             "name": 42,
             "voltage": -12,
@@ -67,7 +69,7 @@ async def test_failed_add_battery_with_empty_body(
     api_client: AsyncClient,
 ) -> None:
     response = await api_client.post(
-        "/battery",
+        SINGLE_BATTERY_PATH,
         json={},
     )
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT

@@ -10,6 +10,7 @@ from device_monitor.database.models import Battery
 from device_monitor.schemas import (
     BatteryDB,
 )
+from tests.constants import MANY_BATTERIES_PATH, SINGLE_BATTERY_PATH
 
 
 async def test_page_not_found(api_client: AsyncClient) -> None:
@@ -26,7 +27,7 @@ async def test_successful_read_all_batteries(
     postgres_session.add_all(batteries)
     await postgres_session.commit()
 
-    response = await api_client.get("/batteries")
+    response = await api_client.get(MANY_BATTERIES_PATH)
     assert response.status_code == status.HTTP_200_OK
     assert len(batteries) == len(response.json())
 
@@ -41,7 +42,7 @@ async def test_successful_read_battery_by_id(
     await postgres_session.commit()
 
     response = await api_client.get(
-        "/battery",
+        SINGLE_BATTERY_PATH,
         params=QueryParams(battery_id=battery.id),
     )
     assert response.status_code == status.HTTP_200_OK
@@ -61,7 +62,7 @@ async def test_failed_read_battery_by_non_existent_id(
     await postgres_session.commit()
 
     response = await api_client.get(
-        "/battery",
+        SINGLE_BATTERY_PATH,
         params=QueryParams(battery_id=uuid4()),
     )
     assert response.status_code == status.HTTP_404_NOT_FOUND
@@ -145,7 +146,7 @@ async def test_failed_read_battery_by_invalid_id(
     await postgres_session.commit()
 
     response = await api_client.get(
-        "/battery",
+        SINGLE_BATTERY_PATH,
         params=QueryParams(battery_id=test_id),
     )
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT

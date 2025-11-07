@@ -11,6 +11,7 @@ from device_monitor.database.models import Battery
 from device_monitor.schemas import (
     BatteryDB,
 )
+from tests.constants import SINGLE_BATTERY_PATH
 
 
 async def test_successful_delete_battery(
@@ -24,7 +25,7 @@ async def test_successful_delete_battery(
 
     battery_to_delete, *_ = batteries
     response = await api_client.delete(
-        "/battery",
+        SINGLE_BATTERY_PATH,
         params=QueryParams(battery_id=battery_to_delete.id),
     )
     assert response.status_code == status.HTTP_200_OK
@@ -47,7 +48,7 @@ async def test_failed_delete_non_existent_battery(
     await postgres_session.commit()
 
     response = await api_client.delete(
-        "/battery",
+        SINGLE_BATTERY_PATH,
         params=QueryParams(battery_id=uuid4()),
     )
     assert response.status_code == status.HTTP_404_NOT_FOUND
@@ -128,7 +129,7 @@ async def test_failed_delete_battery_by_invalid_id_format(
     expected: list[Mapping[str, str | list[str] | Mapping[str, str]]],
 ) -> None:
     response = await api_client.delete(
-        "/battery",
+        SINGLE_BATTERY_PATH,
         params=QueryParams(battery_id=test_id),
     )
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
@@ -138,7 +139,7 @@ async def test_failed_delete_battery_by_invalid_id_format(
 async def test_failed_delete_battery_without_passing_id(
     api_client: AsyncClient,
 ) -> None:
-    response = await api_client.delete("/battery")
+    response = await api_client.delete(SINGLE_BATTERY_PATH)
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
     assert response.json().get("detail") == [
         {

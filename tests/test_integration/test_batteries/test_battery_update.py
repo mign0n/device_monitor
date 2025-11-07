@@ -10,6 +10,7 @@ from device_monitor.schemas import (
     BatteryCreate,
     DeviceCreate,
 )
+from tests.constants import SINGLE_BATTERY_PATH
 
 
 async def test_successful_update_battery_except_its_device(
@@ -29,7 +30,7 @@ async def test_successful_update_battery_except_its_device(
     }
 
     response = await api_client.patch(
-        "/battery",
+        SINGLE_BATTERY_PATH,
         json=request_data,
         params=QueryParams(battery_id=battery.id),
     )
@@ -61,7 +62,7 @@ async def test_successful_update_battery_device(
     }
 
     response = await api_client.patch(
-        "/battery",
+        SINGLE_BATTERY_PATH,
         json=request_data,
         params=QueryParams(battery_id=battery.id),
     )
@@ -84,7 +85,7 @@ async def test_failed_update_non_existent_battery(
     api_client: AsyncClient,
 ) -> None:
     response = await api_client.patch(
-        "/battery",
+        SINGLE_BATTERY_PATH,
         json={
             "name": "Delta DTM 1265 L",
             "voltage": 12,
@@ -101,7 +102,7 @@ async def test_failed_update_battery_with_invalid_data(
     fill_battery: Callable[..., Battery],
 ) -> None:
     response = await api_client.patch(
-        "/battery",
+        SINGLE_BATTERY_PATH,
         json={
             "name": 42,
             "voltage": -12,
@@ -147,7 +148,7 @@ async def test_failed_update_battery_with_non_existent_device(
     fill_battery: Callable[..., Battery],
 ) -> None:
     response = await api_client.patch(
-        "/battery",
+        SINGLE_BATTERY_PATH,
         json={"device_id": str(uuid4())},
         params=QueryParams(battery_id=fill_battery().id),
     )
@@ -158,7 +159,7 @@ async def test_failed_update_battery_with_invalid_id_format(
     api_client: AsyncClient,
 ) -> None:
     response = await api_client.patch(
-        "/battery",
+        SINGLE_BATTERY_PATH,
         json={"name": "Delta DTM 1265 L"},
         params=QueryParams(battery_id="invalid-id"),
     )
@@ -189,7 +190,7 @@ async def test_failed_update_battery_with_invalid_device_id_format(
     fill_battery: Callable[..., Battery],
 ) -> None:
     response = await api_client.patch(
-        "/battery",
+        SINGLE_BATTERY_PATH,
         json={"device_id": "invalid-id"},
         params=QueryParams(battery_id=fill_battery().id),
     )
@@ -227,7 +228,7 @@ async def test_failed_connect_battery_to_device_due_to_exceeding_the_limit(
     await postgres_session.commit()
 
     response = await api_client.patch(
-        "/battery",
+        SINGLE_BATTERY_PATH,
         json={"device_id": str(device.id)},
         params=QueryParams(battery_id=battery.id),
     )
