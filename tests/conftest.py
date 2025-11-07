@@ -199,3 +199,25 @@ def fill_device_with_related_batteries() -> Callable[..., Device]:
         return DeviceWithRelatedBatteriesFactory.build()
 
     return wrap
+
+
+@pytest.fixture
+def fill_device_batch() -> Callable[[int], list[Device]]:
+    """Creates a factory function that builds a batch of Device instances.
+
+    Returns:
+        A function that builds a list of Device instances.
+    """
+
+    def wrap(device_quantity: int = DEFAULT_BATCH_SIZE) -> list[Device]:
+        """Build a batch of Device model instances.
+
+        Args:
+            device_quantity: Number of Device instances to build.
+
+        Returns:
+            A list of built Device instances (not persisted).
+        """
+        return DeviceFactory.batch(device_quantity)
+
+    return wrap

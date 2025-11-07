@@ -4,7 +4,7 @@ import pytest
 from fastapi import status
 from httpx import AsyncClient
 
-RESOURCE_PATH = "/device"
+from tests.constants import SINGLE_DEVICE_PATH
 
 
 async def test_successful_add_device(api_client: AsyncClient) -> None:
@@ -13,7 +13,7 @@ async def test_successful_add_device(api_client: AsyncClient) -> None:
         "firmware_version": "1.1.2",
         "status": True,
     }
-    response = await api_client.post(RESOURCE_PATH, json=request_data)
+    response = await api_client.post(SINGLE_DEVICE_PATH, json=request_data)
     assert response.status_code == status.HTTP_200_OK
     response_data = response.json()
     assert "id" in response_data
@@ -27,7 +27,7 @@ async def test_failed_add_device_with_invalid_fields(
     api_client: AsyncClient,
 ) -> None:
     response = await api_client.post(
-        RESOURCE_PATH,
+        SINGLE_DEVICE_PATH,
         json={
             "name": 42,
             "firmware_version": 0,
@@ -102,7 +102,7 @@ async def test_failed_add_device_with_empty_body(
     expected: Mapping[str, str | list[str] | Mapping[str, str]],
 ) -> None:
     response = await api_client.post(
-        RESOURCE_PATH,
+        SINGLE_DEVICE_PATH,
         json=test_body,
     )
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
