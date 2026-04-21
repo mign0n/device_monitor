@@ -17,7 +17,7 @@ dependencies = [
     "asyncpg>=0.30.0",
     "fastapi>=0.119.0",
     "pydantic-settings>=2.11.0",
-    "python-dotenv>=1.1.1",
+    "python-dotenv>=1.2.2",
     "sqlalchemy>=2.0.44",
     "uvicorn>=0.37.0",
 ]
